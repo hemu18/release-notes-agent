@@ -82,3 +82,16 @@ docs/                          product doc and guardrails spec
 | Accounts and support history | Demo CSVs | CRM and support tool through MCP or APIs |
 | Run | In the browser; resumable after a reload | Server-side job queue |
 | Publishing | Recorded (channel, date, who) | Sent to changelog, email or help centre |
+
+## Status and what I learned
+
+**Status: working demo.** The full flow runs on sample data and against a trial Jira and Confluence site. It has not been run on a real company's releases.
+
+What I learned building it:
+
+- **Put exact judgement in code, not in the model.** Ticket classification, account risk and most content checks are deterministic. The AI only writes and reviews words. That made the guardrails testable: 42 of 42 answer-key cases pass.
+- **The evaluator needs evaluating too.** On the first live run, the evaluator agent wrongly blocked two correct customer notes. I added a calibration set of six labelled notes to measure its misses and false blocks.
+- **Keep sensitive data away from the writer.** The writer never receives commercial data (renewals, ARR, CSM names), so it cannot leak it, whatever the prompt says.
+- **Release notes are the commodity part.** The more useful output is the hand-off to Customer Success: which accounts a release could affect, and why.
+
+What production would need: a read-only service account, a trigger on "version released", the CRM and support tool connected in place of the demo CSVs, and a server-side job queue.
